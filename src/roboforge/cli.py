@@ -9,6 +9,9 @@ from rich.console import Console
 
 app = typer.Typer(name="roboforge", help="Data engine for humanoid robot learning.",
                   no_args_is_help=True)
+profile_app = typer.Typer(help="Throughput and tokenization-efficiency benchmarks.",
+                          no_args_is_help=True)
+app.add_typer(profile_app, name="profile")
 console = Console()
 
 
@@ -49,6 +52,73 @@ def record(
         path = ep.save(out_dir / f"{ep.meta.episode_id}.npz")
         console.print(f"  [{i + 1}/{episodes}] {robot} {ep.meta.task:>16} -> {path}")
     console.print(f"[bold green]Recorded {episodes} episodes[/] in {out_dir}")
+
+
+def _print_results(results: list) -> None:
+    from rich.table import Table
+
+    table = Table(title="benchmark results")
+    for col in ("name", "device", "params", "throughput", "p50 ms", "p95 ms", "p99 ms", "metrics"):
+        table.add_column(col)
+    for r in results:
+        table.add_row(
+            r.name,
+            r.device,
+            " ".join(f"{k}={v}" for k, v in r.params.items()),
+            f"{r.throughput:,.0f}/s",
+            f"{r.latency_ms_p50:.3f}",
+            f"{r.latency_ms_p95:.3f}",
+            f"{r.latency_ms_p99:.3f}",
+            " ".join(f"{k}={v}" for k, v in r.metrics.items()),
+        )
+    console.print(table)
+
+
+def _save_results(results: list, out: Path) -> None:
+    import json
+
+    out.parent.mkdir(parents=True, exist_ok=True)
+    existing = json.loads(out.read_text()) if out.exists() else []
+    existing.extend(r.as_dict() for r in results)
+    out.write_text(json.dumps(existing, indent=2))
+    console.print(f"results appended to [bold]{out}[/]")
+
+
+@profile_app.command("tokenizer")
+def profile_tokenizer(
+    chunk_size: int = typer.Option(50, help="Action chunk length (steps @ 50 Hz)."),
+    n_merges: int = typer.Option(256, help="BPE merges to learn."),
+    scale: float = typer.Option(25.0, help="Coefficient quantization scale (fidelity knob)."),
+    out: Path = typer.Option(Path("reports/benchmarks.json"), help="JSON results file."),
+) -> None:
+    """Profile FAST action-tokenizer compression, fidelity, and throughput."""
+    from roboforge.profiling import benchmark_tokenizer
+
+    console.print("[bold]Profiling FAST tokenizer[/] (DCT + quantize + BPE)…")
+    result = benchmark_tokenizer(chunk_size=chunk_size, n_merges=n_merges, scale=scale)
+    _print_results([result])
+    _save_results([result], out)
+
+
+@profile_app.command("policy")
+def profile_policy(
+    batches: str = typer.Option("1,16,128", help="Comma-separated batch sizes."),
+    hidden: int = typer.Option(512, help="MLP hidden width."),
+    layers: int = typer.Option(4, help="MLP depth."),
+    iters: int = typer.Option(100, help="Timed iterations per config."),
+    device: str = typer.Option("auto", help="auto | cuda | torch-cpu | numpy"),
+    out: Path = typer.Option(Path("reports/benchmarks.json"), help="JSON results file."),
+) -> None:
+    """Profile policy inference latency percentiles and throughput across batch sizes."""
+    from roboforge.profiling import benchmark_policy
+
+    batch_sizes = tuple(int(b) for b in batches.split(","))
+    console.print(f"[bold]Profiling policy inference[/] on device={device}…")
+    results = benchmark_policy(
+        batch_sizes=batch_sizes, hidden=hidden, layers=layers, iters=iters, device=device
+    )
+    _print_results(results)
+    _save_results(results, out)
 
 
 if __name__ == "__main__":
