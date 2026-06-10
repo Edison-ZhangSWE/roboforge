@@ -54,6 +54,32 @@ def record(
     console.print(f"[bold green]Recorded {episodes} episodes[/] in {out_dir}")
 
 
+@app.command()
+def pipeline(
+    input_dir: Path = typer.Option(Path("data/raw"), "--input", help="Raw episode directory."),
+    output_dir: Path = typer.Option(Path("data/processed"), "--output", help="Shard output dir."),
+    target_fps: float = typer.Option(25.0, help="Resample target rate."),
+    shard_size: int = typer.Option(8, help="Episodes per tar shard."),
+    workers: int = typer.Option(4, help="Parallel workers."),
+    executor: str = typer.Option("process", help="process | serial | ray"),
+) -> None:
+    """Run the preprocessing pipeline: validate -> resample -> filter -> normalize -> shard."""
+    from roboforge.pipeline import PipelineConfig, run_pipeline
+
+    config = PipelineConfig(
+        target_fps=target_fps, shard_size=shard_size, workers=workers, executor=executor
+    )
+    manifest = run_pipeline(input_dir, output_dir, config)
+    console.print(
+        f"[bold green]run {manifest.run_id}[/]: "
+        f"{manifest.episodes_out}/{manifest.episodes_in} episodes -> "
+        f"{len(manifest.shards)} shards ({manifest.bytes_out / 1e6:.1f} MB) "
+        f"in {manifest.wall_time_s}s ({manifest.episodes_per_s} ep/s, {executor} executor)"
+    )
+    for name, reason in manifest.rejected.items():
+        console.print(f"  [yellow]rejected[/] {name}: {reason}")
+
+
 def _print_results(results: list) -> None:
     from rich.table import Table
 
