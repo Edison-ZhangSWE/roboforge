@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+from pathlib import Path
 from typing import get_args
 
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
@@ -31,6 +32,8 @@ def create_app(
     control_hz: float = 50.0,
     stream_hz: float = 10.0,
     seed: int | None = 1234,
+    data_dir: Path = Path("data"),
+    reports_dir: Path = Path("reports"),
 ) -> FastAPI:
     hub = TelemetryHub()
     fleet: dict[str, HumanoidSimulator] = {
@@ -128,6 +131,21 @@ def create_app(
             raise HTTPException(404, f"unknown robot '{robot_id}'")
         fleet[robot_id].clear_faults()
         return {"robot_id": robot_id, "active_faults": []}
+
+    # -- Offline artifacts: pipeline runs + dataset QC reports ---------------------------
+
+    @app.get("/api/pipeline/runs")
+    def pipeline_runs() -> list[dict]:
+        from roboforge.pipeline.runner import load_manifests
+
+        return [m.model_dump() for m in load_manifests(data_dir / "processed")]
+
+    @app.get("/api/datafactory/reports")
+    def datafactory_reports() -> list[dict]:
+        from roboforge.datafactory.report import load_reports
+
+        # Summaries only; per-episode detail stays on disk.
+        return [r.model_dump(exclude={"reports"}) for r in load_reports(reports_dir)]
 
     # -- WebSocket streaming -----------------------------------------------------------
 

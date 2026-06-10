@@ -80,6 +80,26 @@ def pipeline(
         console.print(f"  [yellow]rejected[/] {name}: {reason}")
 
 
+@app.command()
+def qc(
+    input_dir: Path = typer.Option(Path("data/raw"), "--input", help="Episode directory."),
+    out: Path = typer.Option(Path("reports/qc.json"), help="Aggregated report path."),
+) -> None:
+    """Run automated QC + annotation over a dataset and write an evaluation report."""
+    from roboforge.datafactory import evaluate_dataset
+
+    report = evaluate_dataset(input_dir, save_to=out)
+    color = "green" if report.pass_rate > 0.9 else "yellow"
+    console.print(
+        f"[bold {color}]{report.episodes} episodes[/]: pass rate "
+        f"{report.pass_rate:.0%}, mean score {report.mean_score}, "
+        f"grades {report.grade_counts}"
+    )
+    for episode_id in report.flagged:
+        console.print(f"  [red]flagged[/] {episode_id}")
+    console.print(f"report written to [bold]{out}[/]")
+
+
 def _print_results(results: list) -> None:
     from rich.table import Table
 
