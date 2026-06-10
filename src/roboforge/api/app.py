@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import os
 from pathlib import Path
 from typing import get_args
 
@@ -157,6 +158,13 @@ def create_app(
                 await ws.send_text(frame.model_dump_json())
         except WebSocketDisconnect:
             pass
+
+    # Serve the built dashboard (single-container deploys); API routes take precedence.
+    dist = Path(os.environ.get("ROBOFORGE_DASHBOARD_DIST", "dashboard/dist"))
+    if dist.is_dir():
+        from fastapi.staticfiles import StaticFiles
+
+        app.mount("/", StaticFiles(directory=dist, html=True), name="dashboard")
 
     return app
 
