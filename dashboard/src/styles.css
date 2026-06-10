@@ -1,0 +1,365 @@
+:root {
+  --bg: #0c0f0d;
+  --panel: #131814;
+  --panel-2: #1a211c;
+  --border: #26302a;
+  --text: #d9e2dc;
+  --muted: #5d6b62;
+  --accent: #76b900;
+  --warn: #f0b429;
+  --bad: #e5484d;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+  font-size: 14px;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+/* top bar */
+.topbar {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--border);
+  background: var(--panel);
+}
+
+.topbar h1 {
+  margin: 0;
+  font-size: 18px;
+  letter-spacing: 0.5px;
+  font-family: "JetBrains Mono", monospace;
+}
+
+.accent {
+  color: var(--accent);
+}
+
+.topbar-sub {
+  color: var(--muted);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+.topbar-right {
+  margin-left: auto;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+}
+
+.fps {
+  color: var(--muted);
+}
+
+.conn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.conn-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.conn-live {
+  color: var(--accent);
+}
+
+.conn-connecting,
+.conn-reconnecting {
+  color: var(--warn);
+}
+
+/* layout */
+.layout {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.sidebar {
+  width: 280px;
+  padding: 16px;
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  flex-shrink: 0;
+}
+
+.sidebar h2,
+.main h2 {
+  margin: 0 0 12px;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--muted);
+}
+
+.main {
+  flex: 1;
+  padding: 16px 20px;
+  overflow-y: auto;
+  min-width: 0;
+}
+
+.hint {
+  color: var(--muted);
+}
+
+/* fleet cards */
+.fleet-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 10px;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+
+.fleet-card:hover {
+  border-color: var(--muted);
+}
+
+.fleet-card.selected {
+  border-color: var(--accent);
+}
+
+.fleet-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.status-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.fleet-id {
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 600;
+}
+
+.status-label {
+  margin-left: auto;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.status-nominal {
+  color: var(--accent);
+}
+
+.status-warning {
+  color: var(--warn);
+}
+
+.status-fault {
+  color: var(--bad);
+}
+
+.fleet-metrics {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.metric {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.metric-label {
+  color: var(--muted);
+  font-size: 11px;
+  width: 90px;
+  flex-shrink: 0;
+}
+
+.metric-value {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  margin-left: auto;
+}
+
+.battery-bar {
+  flex: 1;
+  height: 6px;
+  background: var(--panel-2);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.battery-fill {
+  height: 100%;
+  border-radius: 3px;
+}
+
+.fault-tags {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.fault-tag {
+  background: rgba(229, 72, 77, 0.15);
+  color: var(--bad);
+  border: 1px solid rgba(229, 72, 77, 0.4);
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-size: 11px;
+  font-family: "JetBrains Mono", monospace;
+}
+
+.fleet-actions {
+  margin-top: 10px;
+  display: flex;
+  gap: 6px;
+}
+
+.fleet-actions select,
+.fleet-actions button {
+  background: var(--panel-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  font-size: 11px;
+  padding: 3px 8px;
+  cursor: pointer;
+}
+
+.fleet-actions select {
+  flex: 1;
+}
+
+.fleet-actions button:hover {
+  border-color: var(--accent);
+}
+
+/* robot detail */
+.robot-header {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.robot-header h2 {
+  margin: 0;
+  color: var(--text);
+  font-size: 16px;
+  font-family: "JetBrains Mono", monospace;
+}
+
+.robot-stat {
+  color: var(--muted);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+}
+
+.joint-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 14px;
+  max-height: 76px;
+  overflow-y: auto;
+}
+
+.chip {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  border-radius: 99px;
+  font-size: 10px;
+  padding: 2px 8px;
+  cursor: pointer;
+  font-family: "JetBrains Mono", monospace;
+}
+
+.chip-on {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* charts */
+.chart-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  flex: 1;
+  min-width: 0;
+}
+
+.chart-row {
+  display: flex;
+  gap: 14px;
+}
+
+.chart-head {
+  display: flex;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.chart-title {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--muted);
+}
+
+.chart-unit {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.chart-legend {
+  margin-left: auto;
+  display: flex;
+  gap: 10px;
+  font-size: 11px;
+  font-family: "JetBrains Mono", monospace;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+}
+
+.legend-swatch {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
