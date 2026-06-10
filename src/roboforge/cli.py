@@ -83,7 +83,7 @@ def pipeline(
 @app.command()
 def qc(
     input_dir: Path = typer.Option(Path("data/raw"), "--input", help="Episode directory."),
-    out: Path = typer.Option(Path("reports/qc.json"), help="Aggregated report path."),
+    out: Path = typer.Option(Path("reports/qc/qc.json"), help="Aggregated report path."),
 ) -> None:
     """Run automated QC + annotation over a dataset and write an evaluation report."""
     from roboforge.datafactory import evaluate_dataset

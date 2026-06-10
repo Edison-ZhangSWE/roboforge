@@ -145,7 +145,7 @@ def create_app(
         from roboforge.datafactory.report import load_reports
 
         # Summaries only; per-episode detail stays on disk.
-        return [r.model_dump(exclude={"reports"}) for r in load_reports(reports_dir)]
+        return [r.model_dump(exclude={"reports"}) for r in load_reports(reports_dir / "qc")]
 
     # -- WebSocket streaming -----------------------------------------------------------
 

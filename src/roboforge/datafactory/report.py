@@ -7,7 +7,7 @@ import time
 from collections import Counter
 from pathlib import Path
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
 from roboforge.datafactory.annotate import HeuristicAnnotator
 from roboforge.datafactory.qc import QCReport, run_qc
@@ -68,7 +68,11 @@ def evaluate_dataset(input_dir: str | Path, save_to: str | Path | None = None) -
 
 
 def load_reports(reports_dir: str | Path) -> list[DatasetReport]:
+    """Load every dataset report in a directory, skipping unrelated JSON artifacts."""
     out = []
     for path in Path(reports_dir).glob("*.json"):
-        out.append(DatasetReport(**json.loads(path.read_text())))
+        try:
+            out.append(DatasetReport(**json.loads(path.read_text())))
+        except (ValidationError, TypeError):
+            continue
     return sorted(out, key=lambda r: r.created_at, reverse=True)

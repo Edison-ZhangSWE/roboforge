@@ -80,7 +80,10 @@ def test_evaluate_dataset_aggregates(tmp_path):
     assert len(report.flagged) == report.grade_counts.get("fail", 0)
     assert report.task_counts == {"walk_forward": 4}
 
+    # Unrelated JSON artifacts in the same directory must be skipped, not crash loading.
+    (tmp_path / "reports" / "benchmarks.json").write_text('[{"name": "not_a_report"}]')
     loaded = load_reports(tmp_path / "reports")
+    assert len(loaded) == 1
     assert loaded[0].episodes == 4
 
 
