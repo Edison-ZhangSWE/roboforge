@@ -18,6 +18,8 @@ humanoid simulator generates realistically structured telemetry (CPG walking gai
 thermals, battery drain, injectable sensor faults), so every subsystem is exercised the same way
 real robot logs would exercise it.
 
+![RoboForge live dashboard demo: streaming joint/IMU/health telemetry with overheat and imu_dropout fault injection](docs/demo.gif)
+
 ## Subsystems
 
 | Pillar | Module | What it does |
